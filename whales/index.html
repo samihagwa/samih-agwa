@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>رايح فين</title>
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+/* layout: month grid on the right, one detail drawer on the left; royal-blue brand world, single theme by choice */
+@font-face{font-family:"GE SS Two";src:url(fonts/GE_SS_Two_Light.woff2) format("woff2");font-weight:300}
+@font-face{font-family:"GE SS Two";src:url(fonts/GE_SS_Two_Medium.woff2) format("woff2");font-weight:500}
+@font-face{font-family:"GE SS Two";src:url(fonts/GE_SS_Two_Bold.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Galano";src:url(fonts/GalanoGrotesque-Medium.woff2) format("woff2");font-weight:300 500}
+@font-face{font-family:"Galano";src:url(fonts/GalanoGrotesque-Bold.woff2) format("woff2");font-weight:700}
+:root{color-scheme:dark;--navy:#002448;--dark:#00418B;--royal:#0060A8;--sky:#0092CF;--ice:#A8CCE4;--white:#FFFFFF;--ink:#002448;--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--font:"Galano","GE SS Two","Geeza Pro",Tahoma,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}html{background:#00418B}
+body{font-family:var(--font);font-weight:500;color:var(--white);background:linear-gradient(165deg,var(--navy) 0%,var(--dark) 55%,var(--royal) 100%) fixed;min-height:100vh;line-height:1.5}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 16px 40px;display:flex;flex-direction:column;gap:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.gcard{background:var(--white);color:var(--ink);border-radius:22px;padding:26px;width:100%;max-width:380px;display:flex;flex-direction:column;gap:14px}
+.gcard h1{margin:0;font-size:26px;font-weight:700}
+.gcard p{margin:0;font-size:14px;color:var(--royal)}
+.gbtn{background:var(--dark);color:var(--white);border-radius:12px;padding:12px;font-size:15px;font-weight:700;display:flex;gap:8px;align-items:center;justify-content:center;width:100%}
+.gbtn:hover{background:var(--royal)}
+.gbtn.alt{background:#E3F1FA;color:var(--dark)}
+.gor{display:flex;align-items:center;gap:10px;font-size:12.5px;color:#7A8896}
+.gor::before,.gor::after{content:"";flex:1;height:1px;background:#DCE8F3}
+#gForm{display:flex;flex-direction:column;gap:8px}
+#gForm input{font:inherit;font-weight:500;color:var(--ink);background:#F1F6FB;border:1.5px solid transparent;border-radius:10px;padding:10px 12px;width:100%}
+#gForm input:focus{outline:0;border-color:var(--sky)}
+#gErr{color:#A32D2D;min-height:20px}
+.out{background:var(--glass);border:1px solid var(--line);color:var(--ice);border-radius:999px;padding:9px 16px;font-size:14px}
+.acts{display:flex;gap:8px;align-items:center}
+[hidden]{display:none!important}
+</style>
+<main class="gate" id="gate" hidden>
+  <div class="gcard">
+    <h1>رايح فين</h1>
+    <p>الصفحة دي خاصة. ادخل بحسابك.</p>
+    <button class="gbtn" id="gGoogle"><i class="ti ti-brand-google" aria-hidden="true"></i>ادخل بجوجل</button>
+    <div class="gor">أو</div>
+    <form id="gForm" novalidate>
+      <input id="gEmail" type="email" autocomplete="username" placeholder="name@gmail.com" aria-label="الإيميل" dir="ltr">
+      <input id="gPass" type="password" autocomplete="current-password" placeholder="كلمة السر" aria-label="كلمة السر">
+      <button class="gbtn alt" id="gBtn" type="submit">ادخل بالإيميل</button>
+    </form>
+    <p id="gErr" role="alert"></p>
+  </div>
+</main>
+<div class="wrap" id="app" hidden>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.top h1{margin:0;font-size:34px;font-weight:700;line-height:1.2}
+.top h1 span{color:var(--sky);background:var(--white);border-radius:10px;padding:0 12px;margin-inline-start:6px;display:inline-block}
+.mnav{width:36px;height:36px;border-radius:50%;background:var(--glass);border:1px solid var(--line);color:var(--white);font-size:18px;margin-inline-start:6px;vertical-align:middle;display:inline-flex;align-items:center;justify-content:center}.mnav:hover{background:var(--sky)}
+.top p{margin:4px 0 0;color:var(--ice);font-weight:300;font-size:15px}
+.add{background:var(--sky);color:var(--white);font-weight:700;border-radius:999px;padding:10px 20px;font-size:15px;display:inline-flex;gap:6px;align-items:center}
+.add:hover{background:#0aa3e3}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search{flex:1;min-width:220px;display:flex;align-items:center;gap:8px;background:var(--white);border-radius:999px;padding:0 16px;color:var(--royal)}
+.search input{flex:1;border:0;outline:0;background:none;font:inherit;color:var(--ink);padding:10px 0;min-width:0}
+.search:focus-within{box-shadow:0 0 0 3px var(--sky)}
+.filters{display:flex;gap:4px;background:var(--glass);border:1px solid var(--line);border-radius:999px;padding:4px;flex-wrap:wrap}
+.filters button{padding:7px 14px;border-radius:999px;font-size:14px;color:var(--ice);transition:background .2s,color .2s}
+.filters button b{font-weight:700;margin-inline-start:4px}
+.filters button[aria-pressed="true"]{background:var(--white);color:var(--dark)}
+.results{display:flex;gap:6px;flex-wrap:wrap}
+.results button{background:var(--white);color:var(--ink);border-radius:10px;padding:6px 12px;font-size:13.5px;text-align:right}
+.results button b{color:var(--sky);margin-inline-end:6px}
+.results span{color:var(--ice);font-size:14px}
+</style>
+<header class="top">
+  <div>
+    <h1>رايح فين<span id="mName">ديسمبر</span><button class="mnav" id="mPrev" aria-label="الشهر اللي فات"><i class="ti ti-chevron-right" aria-hidden="true"></i></button><button class="mnav" id="mNext" aria-label="الشهر الجاي"><i class="ti ti-chevron-left" aria-hidden="true"></i></button></h1>
+    <p>دوس على أي يوم تشوف اللي نازل فيه</p>
+  </div>
+  <div class="acts"><button class="add" id="addTop"><i class="ti ti-plus" aria-hidden="true"></i>ضيف محتوى</button><button class="out" id="out">خروج</button></div>
+</header>
+<div class="tools">
+  <label class="search"><i class="ti ti-search" aria-hidden="true"></i><input id="q" type="search" placeholder="دوّر بعنوان أو كلمة من الكابشن" aria-label="بحث في المحتوى"></label>
+  <div class="filters" role="group" aria-label="فلتر المحتوى">
+    <button data-f="all" aria-pressed="true">الكل<b id="cAll"></b></button>
+    <button data-f="reel" aria-pressed="false">ريلز<b id="cReel"></b></button>
+    <button data-f="post" aria-pressed="false">بوستات<b id="cPost"></b></button>
+    <button data-f="miss" aria-pressed="false">محتاج انتباه<b id="cMiss"></b></button>
+  </div>
+</div>
+<div class="results" id="results"></div>
+
+<style>
+.next{display:flex;align-items:center;gap:16px;background:var(--white);color:var(--ink);border-radius:20px;padding:14px 18px;width:100%;text-align:right;transition:transform .2s}
+.next:hover{transform:translateY(-2px)}
+.next .tag{background:var(--sky);color:var(--white);font-size:13px;font-weight:700;border-radius:999px;padding:4px 12px;flex-shrink:0}
+.next .ttl{flex:1;min-width:0;font-size:19px;font-weight:700;overflow-wrap:anywhere}
+.next .ttl small{display:block;font-size:13px;font-weight:500;color:var(--royal)}
+.count{display:flex;gap:6px;flex-shrink:0}
+.count div{background:var(--dark);color:var(--white);border-radius:12px;min-width:54px;padding:6px 4px;text-align:center}
+.count b{display:block;font-size:22px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.count i{font-style:normal;font-size:11px;color:var(--ice);font-weight:300}
+@media (max-width:620px){.next{flex-wrap:wrap}.next .ttl{flex-basis:100%;order:3}}
+</style>
+<button class="next" id="next" aria-label="افتح المحتوى الجاي">
+  <span class="tag">اللي جاي</span>
+  <span class="ttl" id="nextTtl"></span>
+  <span class="count" id="count" aria-hidden="true"></span>
+</button>
+
+<style>
+.board{display:grid;grid-template-columns:minmax(0,1fr) 370px;gap:16px;align-items:start}
+@media (max-width:960px){.board{grid-template-columns:minmax(0,1fr)}}
+.cal{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:14px}
+.dow,.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}
+.dow span{text-align:center;font-size:12px;font-weight:300;color:var(--ice);padding-bottom:8px}
+.day{position:relative;min-height:92px;border-radius:14px;padding:8px 9px;text-align:right;display:flex;flex-direction:column;gap:3px;background:rgba(255,255,255,.05);color:var(--ice);transition:transform .18s,box-shadow .18s,opacity .25s;overflow:hidden}
+.day .n{font-size:20px;font-weight:700;line-height:1}
+.day .t{font-size:12.5px;font-weight:700;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.day .h{font-size:11.5px;margin-top:auto;display:flex;align-items:center;gap:4px;font-weight:500}
+.day.blank{visibility:hidden}
+.day.reel{background:var(--white);color:var(--ink)}
+.day.reel .h{color:var(--royal)}
+.day.post{background:var(--sky);color:var(--white)}
+.day.done{background:transparent;border:1px dashed var(--line);color:var(--ice)}
+.day:not(.blank):hover{transform:translateY(-3px) scale(1.03);box-shadow:0 10px 22px rgba(0,20,50,.35);z-index:2}
+.day.today::after{content:"النهارده";position:absolute;top:7px;left:8px;font-size:11px;font-weight:700;background:var(--navy);color:var(--white);border-radius:999px;padding:1px 8px}
+.day .w{position:absolute;bottom:7px;left:8px;width:20px;height:20px;border-radius:50%;background:#F5B63F;color:#4A2E00;display:flex;align-items:center;justify-content:center;font-size:13px}
+.day .more{font-size:11px;font-weight:700}
+.day.sel{box-shadow:0 0 0 3px var(--navy),0 0 0 5px var(--white);z-index:3}
+.day.dim{opacity:.2}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12.5px;color:var(--ice);font-weight:300}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-inline-end:5px;vertical-align:-1px}
+@media (max-width:620px){.day{min-height:58px;padding:6px;align-items:center;justify-content:center}.day .t,.day .h span,.day .more{display:none}.day .h{margin:0;font-size:15px}.day.today::after{content:"";width:7px;height:7px;padding:0;top:5px;left:5px}.day .w{width:9px;height:9px;font-size:0;bottom:5px;left:5px}}
+</style>
+<style>
+.goals{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.goals h2{margin:0;font-size:14px;font-weight:700}
+.goals h2 small{font-weight:300;color:var(--ice);font-size:12.5px;margin-inline-start:8px}
+.gbar{display:flex;height:14px;border-radius:999px;overflow:hidden;gap:2px}
+.gbar i{display:block;min-width:6px}
+.gchips{display:flex;gap:6px;flex-wrap:wrap}
+.gchips button{font-size:13px;border-radius:999px;padding:4px 12px;background:rgba(255,255,255,.08);color:var(--white);display:inline-flex;gap:6px;align-items:center}
+.gchips button i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.gchips button b{font-weight:700}
+.gchips button[aria-pressed="true"]{background:var(--white);color:var(--dark)}
+.pill.red{background:#FDE7E7;color:#8A1F1F}
+.day .w.red{background:#F26B6B;color:#4A0D0D}
+.notebox{display:flex;flex-direction:column;gap:6px}
+.notebox textarea{font:inherit;font-weight:500;font-size:13.5px;color:var(--ink);background:#F1F6FB;border:1.5px solid transparent;border-radius:10px;padding:8px 10px;width:100%;resize:vertical}
+.notebox textarea:focus{outline:0;border-color:var(--sky)}
+.rowbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.stat{font-size:12.5px;color:var(--royal);font-weight:700}
+.form input[type=date]{font:inherit;font-weight:500;color:var(--ink);background:#F1F6FB;border:1.5px solid transparent;border-radius:10px;padding:8px 10px;width:100%}
+a.mini{text-decoration:none}
+</style>
+<section class="goals" aria-label="أهداف الشهر">
+  <h2>الشهر ده بيخدم إيه<small id="gSub"></small></h2>
+  <div class="gbar" id="gbar"></div>
+  <div class="gchips" id="gchips"></div>
+</section>
+
+<div class="board">
+  <section class="cal" aria-label="تقويم الشهر">
+    <div class="dow"><span>السبت</span><span>الأحد</span><span>الاثنين</span><span>الثلاثاء</span><span>الأربعاء</span><span>الخميس</span><span>الجمعة</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="legend">
+      <span><i style="background:#fff"></i>ريل</span>
+      <span><i style="background:var(--sky)"></i>بوست</span>
+      <span><i style="border:1px dashed var(--ice)"></i>نزل خلاص</span>
+      <span><i style="background:#F5B63F;border-radius:50%"></i>ناقص منصة أو مطلوب جدولته</span>
+      <span><i style="background:#F26B6B;border-radius:50%"></i>تعارض مواعيد</span>
+      <span id="gaps"></span>
+    </div>
+  </section>
+
+<style>
+.card{background:var(--white);color:var(--ink);border-radius:22px;padding:18px;position:sticky;top:16px;display:flex;flex-direction:column;gap:14px;max-height:calc(100vh - 32px);overflow:auto}
+@media (max-width:960px){.card{position:static;max-height:none}}
+.card.pop{animation:pop .28s cubic-bezier(.16,1,.3,1)}
+@keyframes pop{from{transform:translateY(10px) scale(.98);opacity:.4}to{transform:none;opacity:1}}
+.chead{display:flex;gap:12px;align-items:center}
+.big{background:var(--dark);color:var(--white);border-radius:16px;width:68px;height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0}
+.big b{font-size:30px;font-weight:700;line-height:1}
+.big span{font-size:12px;font-weight:300;color:var(--ice)}
+.chead p{margin:0;font-size:14px;color:var(--royal)}
+.item{display:flex;flex-direction:column;gap:10px;border-top:1px solid #DCE8F3;padding-top:14px}
+.item h2{margin:0;font-size:19px;font-weight:700;line-height:1.4;text-wrap:balance}
+.lab{font-size:12px;color:var(--royal);font-weight:700;margin:0 0 2px}
+.val{margin:0;font-size:14.5px;line-height:1.6}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{font-size:12.5px;font-weight:700;border-radius:999px;padding:4px 12px;background:#E3F1FA;color:var(--dark)}
+.pill.on{background:var(--sky);color:var(--white)}
+.pill.ok{background:#E4F4EA;color:#17603A}
+.pill.bad{background:#FFF0D2;color:#6B4300}
+.pill.off{background:#EEF1F4;color:#5C6B7A}
+.capbox{background:#F1F6FB;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:300;line-height:1.75;white-space:pre-wrap;max-height:170px;overflow:auto;margin:0}
+.capbox.none{color:#6B4300;background:#FFF0D2;font-weight:500}
+.caprow{display:flex;justify-content:space-between;align-items:center}
+.mini{font-size:12.5px;font-weight:700;color:var(--sky);padding:2px 6px;border-radius:6px}
+.mini:hover{background:#E3F1FA}
+.plats{display:flex;flex-direction:column;gap:5px}
+.plat{display:flex;align-items:center;gap:10px;background:#F1F6FB;border-radius:12px;padding:8px 12px;font-size:14px}
+.plat i.ti{font-size:20px;color:var(--royal)}
+.plat .nm{flex:1}
+.plat.miss{background:#FFF7E6;box-shadow:inset 0 0 0 1.5px #F5B63F}
+.plat.na{background:none;box-shadow:inset 0 0 0 1px #E3E9EF;color:#7A8896}
+.plat.na i.ti{color:#A9B4BF}
+.links{display:flex;gap:8px;flex-wrap:wrap}
+.links a{font-size:13px;font-weight:700;color:var(--dark);background:#E3F1FA;border-radius:10px;padding:6px 12px;text-decoration:none;display:inline-flex;gap:5px;align-items:center}
+.links a:hover{background:#CFE6F5}
+.note{font-size:12.5px;color:var(--royal);min-height:19px;margin:0;font-weight:300}
+.nav{display:flex;gap:8px}
+.nav button,.btn{flex:1;background:var(--dark);color:var(--white);border-radius:12px;padding:9px;font-size:14px;font-weight:700}
+.nav button:hover,.btn:hover{background:var(--royal)}
+.btn.ghost{background:#E3F1FA;color:var(--dark)}
+.empty{color:var(--royal);font-size:14px;margin:0}
+.form{display:flex;flex-direction:column;gap:10px}
+.form label{font-size:12.5px;font-weight:700;color:var(--royal);display:flex;flex-direction:column;gap:4px}
+.form input[type=text],.form input[type=time],.form select,.form textarea{font:inherit;font-weight:500;color:var(--ink);background:#F1F6FB;border:1.5px solid transparent;border-radius:10px;padding:8px 10px;width:100%}
+.form input:focus,.form select:focus,.form textarea:focus{outline:0;border-color:var(--sky)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.checks{display:flex;gap:6px;flex-wrap:wrap}
+.checks label{flex-direction:row;align-items:center;gap:5px;background:#F1F6FB;border-radius:999px;padding:5px 10px;color:var(--ink);font-weight:500;cursor:pointer}
+.err{color:#A32D2D;font-size:12.5px;margin:0;min-height:18px}
+</style>
+  <aside class="card" id="card" aria-live="polite"></aside>
+</div>
+
+<style>.foot{font-size:12.5px;color:var(--ice);font-weight:300;margin:0}</style>
+<p class="foot" id="foot">بحمّل البيانات.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
