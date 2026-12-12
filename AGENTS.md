@@ -26,7 +26,7 @@ Use `.agents/skills/market-whales-os/SKILL.md` for every product, UI, database, 
 - Keep shared UI in `components/ui`, shared layout in `components/layout`, and domain rules outside page components.
 - When a change is intentionally local, document why it must not propagate.
 - Update every affected route, test, contract, migration, and document in the same change.
-- Run `pnpm typecheck`, `pnpm lint`, `pnpm build`, and `pnpm test` before calling a change complete.
+- Run `pnpm typecheck`, `pnpm lint`, and `pnpm test` before calling a change complete. `pnpm test` already runs the production build. Run `pnpm build` separately only if the test script no longer includes it.
 - A passing page is not sufficient: verify all primary routes and shared navigation render after a shared change.
 
 ## Interface rules
@@ -35,7 +35,6 @@ Use `.agents/skills/market-whales-os/SKILL.md` for every product, UI, database, 
 - Use a restrained palette and never communicate status by color alone; pair color with text and a symbol.
 - Maintain visible keyboard focus, semantic controls, sufficient contrast, reduced-motion support, and useful empty/error/loading states.
 - Label sample data explicitly. Never manufacture operational metrics to make a dashboard look full.
-- Prefer clarity and predictable interactions over decorative novelty.
 
 ## Security and data rules
 
