@@ -71,3 +71,5 @@ dialog{border:1px solid var(--line);background:var(--card);color:var(--text);bor
 .under{margin-top:10px}.plot{position:relative}.plot .top{position:absolute;top:-2px;left:0;font-size:12px;line-height:1.2;color:var(--muted);background:var(--card);padding-inline-end:6px}.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12.5px;margin-top:6px}
 details{border-top:1px solid var(--line);margin-top:16px;padding-top:4px}summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;list-style:none;gap:8px}summary::-webkit-details-marker{display:none}summary::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin-inline-start:auto;margin-inline-end:6px;transition:transform .18s}details[open] summary::after{transform:rotate(225deg)}details .field{margin-top:8px}.sprite{position:absolute;width:0;height:0}
 .clist{overflow:hidden}#ask-x .field{margin-top:16px}
+.door p.hint{font-size:14.5px;margin:16px 0 0}
+.dl{display:flex;gap:10px;align-items:center;margin-top:6px}
