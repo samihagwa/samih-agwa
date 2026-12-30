@@ -38,6 +38,10 @@ Read `references/change-safety.md` before changing a shared UI primitive, status
 - Use shared tokens and primitives; do not create near-duplicate page-local buttons or badges.
 - Show honest empty states instead of invented numbers or tasks.
 
+## Work within the approved scope
+
+Continue independent work without waiting for a blocked step. If a step needs approval, complete and verify the remaining independent work before requesting it. Reuse explicit approval for the same action, target, and scope.
+
 ## Stop before unsafe live actions
 
 Request owner confirmation before creating paid resources, restoring paused projects, publishing production code, changing DNS, sending messages, importing customer data, or connecting privileged third-party accounts.
