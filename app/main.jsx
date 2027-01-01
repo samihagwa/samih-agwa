@@ -1,0 +1,11 @@
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import '@fontsource-variable/noto-kufi-arabic';
+import '@radix-ui/themes/styles.css';
+import '@xyflow/react/dist/style.css';
+import '../src/map/map.css';
+import '../src/app/app.css';
+import { Theme } from '@radix-ui/themes';
+import { Direction } from 'radix-ui';
+import App from '../src/app/App.jsx';
+createRoot(document.getElementById('root')).render(<Direction.Provider dir="rtl"><Theme accentColor="gray" grayColor="gray" radius="full" scaling="105%" appearance="light"><App /></Theme></Direction.Provider>);

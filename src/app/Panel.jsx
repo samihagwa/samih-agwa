@@ -1,0 +1,105 @@
+import React, { useEffect, useState } from 'react';
+import { Button, IconButton, TextArea } from '@radix-ui/themes';
+import { AnimatePresence, motion } from 'motion/react';
+import { X, ArrowRight, PaperPlaneTilt, Copy, ArrowSquareOut, ArrowsLeftRight, Flag } from '@phosphor-icons/react';
+import { call } from './api.js';
+import { CHANNEL, STAGE, VERDICT, ago, country, day, explain, has, heat, num, plural, since, stamp, CLIENTS } from './util.js';
+import { useApp } from './ctx.js';
+
+export function Msgs({ list, mine, onObject }) {
+  const [open, setOpen] = useState(null), [why, setWhy] = useState('');
+  return (
+    <div className="msgs">
+      {list.map((m) => (
+        <div key={m.id} className={'m ' + (m.dir === 'them' ? 'them' : 'us')}>
+          <span className="b" dir="auto">{m.body}</span>
+          <span className="mt">{m.dir === 'auto' ? 'رد آلي، ' : ''}{stamp(m.at)}</span>
+          {m.verdict && <span className={'v ' + m.verdict}>مرزوق: {VERDICT[m.verdict]}{m.say ? '، ' + m.say : ''}</span>}
+          {m.objection ? <span className="mt">الاعتراض وصل لسميح</span> : mine && m.verdict && m.verdict !== 'good' && onObject && (open === m.id
+            ? <form className="obj" onSubmit={(e) => { e.preventDefault(); onObject(m, why).then((ok) => ok && setOpen(null)); }}><TextArea aria-label="سبب الاعتراض" value={why} onChange={(e) => setWhy(e.target.value)} placeholder="اكتبي ليه الحكم مش صح" rows={2} /><Button size="2" highContrast type="submit">ابعتي الاعتراض</Button></form>
+            : <button className="lnk" onClick={() => { setOpen(m.id); setWhy(''); }}><Flag size={14} /> أعترض على الحكم</button>)}
+        </div>
+      ))}
+      {!list.length && <p className="empty">لسه مفيش رسايل متسجلة للعميل ده.</p>}
+    </div>
+  );
+}
+
+export function useChat(id, stampKey) {
+  const [s, set] = useState({ id: null });
+  useEffect(() => { if (!id) return; let on = true; set((o) => (o.id === id ? o : { id, loading: true })); call('/chat?id=' + id).then((c) => on && set({ id, c })).catch((e) => on && set({ id, error: explain(e) })); return () => { on = false; }; }, [id, stampKey]);
+  return s.id === id ? s : { loading: true };
+}
+
+function Chat({ p, onBack }) {
+  const { me, name, team, act, toast } = useApp(), s = useChat(p.id, p.in + p.out), c = s.c, sales = me.role === 'sales';
+  const [txt, setTxt] = useState(''), [ask, setAsk] = useState(null), h = heat(p.heat);
+  useEffect(() => setTxt(c?.reply || ''), [p.id, c?.reply]); useEffect(() => setAsk(null), [p.id]);
+  const mate = team.find((m) => m.role === 'sales' && m.active && m.id !== p.owner);
+  return (
+    <div className="chat">
+      <div className="chead">
+        <IconButton variant="soft" size="3" onClick={onBack} aria-label="رجوع"><ArrowRight size={18} /></IconButton>
+        <div><h2><bdi>{p.name}</bdi></h2><p>{CHANNEL[p.ch]}{p.owner && !sales ? '، مع ' + name(p.owner) : ''}، {STAGE[p.stage]}</p></div>
+        <span className={'heat ' + h[1]}>{h[0]} {p.heat}</span>
+      </div>
+      <dl className="facts">
+        <div><dt>رقم الحساب</dt><dd>{p.acc ? <span dir="ltr">{p.acc}</span> : 'لسه ما بعتوش'}</dd></div>
+        <div><dt>عند إكسنس</dt><dd>{has(p, 'done') ? 'تحت الوكالة' : p.acc ? 'لسه ما ظهرش' : 'مش معروف'}</dd></div>
+        {c?.agency && <div><dt>العمولة</dt><dd dir="ltr">${num(c.agency.usd)}</dd></div>}
+        {c && <div><dt>الكاش باك</dt><dd>{c.cashback ? 'شغال' : 'مش مفعّل'}</dd></div>}
+      </dl>
+      {s.loading && <p className="empty">بفتح المحادثة…</p>}{s.error && <p className="empty">{s.error}</p>}
+      {c && <Msgs list={c.msgs} mine={sales} onObject={(m, why) => act('/object', { id: m.id, text: why }, 'الاعتراض وصل لسميح')} />}
+      {c && <div className="advice">
+        {c.note && <p><b>رأي مرزوق:</b> {c.note}</p>}
+        {(txt || c.reply) && <><label htmlFor="sug">الرد المقترح</label><TextArea id="sug" size="3" value={txt} onChange={(e) => setTxt(e.target.value)} rows={5} radius="large" /></>}
+        <div className="acts">
+          {p.url && <Button size="3" highContrast asChild><a href={p.url} target="_blank" rel="noreferrer noopener"><ArrowSquareOut size={18} weight="bold" />افتح الشات</a></Button>}
+          {txt && <Button size="3" variant="soft" onClick={() => navigator.clipboard.writeText(txt).then(() => toast('الرد اتنسخ. الزقه في الشات.'), () => toast('النسخ مقفول في المتصفح. حدد الكلام وانسخه.'))}><Copy size={18} />انسخ الرد</Button>}
+        </div>
+        {!sales && p.owner && (ask === null
+          ? <div className="acts"><Button size="3" variant="soft" onClick={() => setAsk((p.name + '، آخر حاجة وصلتوا لها إيه؟ والخطوة الجاية إمتى؟'))}><PaperPlaneTilt size={18} />اسأل {name(p.owner)} عنه</Button>{mate && <Button size="3" variant="soft" onClick={() => act('/move', { contact: p.id, member: mate.id }, 'العميل بقى مع ' + mate.name)}><ArrowsLeftRight size={18} />انقله لـ {mate.name}</Button>}</div>
+          : <form className="askf" onSubmit={(e) => { e.preventDefault(); act('/ask', { member: p.owner, contact: p.id, text: ask }, 'السؤال اتسجل على ' + name(p.owner)).then((ok) => ok && setAsk(null)); }}><label htmlFor="askq">سؤال مرزوق لـ {name(p.owner)}</label><TextArea id="askq" size="3" rows={3} value={ask} onChange={(e) => setAsk(e.target.value)} /><div className="acts"><Button size="3" highContrast type="submit">اسأل</Button><Button size="3" variant="soft" type="button" onClick={() => setAsk(null)}>إلغاء</Button></div></form>)}
+        {c.next && <p className="nx">الخطوة الجاية: {c.next}{p.next_at ? '، ' + (Date.parse(p.next_at) > Date.now() ? stamp(p.next_at) : 'ميعادها عدى ' + since(p.next_at)) : ''}</p>}
+      </div>}
+    </div>
+  );
+}
+
+function Agency({ a, stage, onBack }) {
+  return (
+    <div className="chat">
+      <div className="chead"><IconButton variant="soft" size="3" onClick={onBack} aria-label="رجوع"><ArrowRight size={18} /></IconButton><div><h2>{a.name ? <bdi>{a.name}</bdi> : <span dir="ltr">{a.acc || 'من غير حساب'}</span>}</h2><p>{STAGE[stage]}</p></div></div>
+      <dl className="facts">
+        <div><dt>الحساب</dt><dd dir="ltr">{a.acc || '—'}{a.more ? ' +' + a.more : ''}</dd></div><div><dt>البلد</dt><dd>{country(a.country)}</dd></div><div><dt>سجل</dt><dd>{day(a.reg)}</dd></div><div><dt>آخر تداول</dt><dd>{a.last ? day(a.last) : 'ما اتداولش'}</dd></div><div><dt>التوثيق</dt><dd>{a.kyc ? 'موثّق' : 'لسه'}</dd></div><div><dt>العمولة</dt><dd dir="ltr">${num(a.usd)}</dd></div>
+      </dl>
+      <div className="advice"><p>{a.failed > 0 ? 'عنده ' + plural(a.failed, ['إيداع اترفض', 'إيداعين اترفضوا', 'إيداعات اترفضت', 'إيداع اترفض']) + ' الأسبوع ده. محتاج حد يساعده يكمل.' : 'الحساب ده جاي من إكسنس، ولسه مش مربوط بمحادثة. أول ما يبعت رقمه في الشات هيتربط لوحده.'}</p></div>
+    </div>
+  );
+}
+
+export default function Panel({ sel, people, agency, onClose, setSel }) {
+  const s = sel && sel.station, list = s ? people.filter((p) => p.stage === s.id) : [], ag = (s && agency?.[s.id]?.top || []).filter((a) => !a.cid), [more, setMore] = useState(40);
+  useEffect(() => setMore(40), [s?.id]);
+  useEffect(() => { const f = (e) => e.key === 'Escape' && onClose(); if (sel) window.addEventListener('keydown', f); return () => window.removeEventListener('keydown', f); }, [!!sel]);
+  const back = () => (s && !sel.direct ? setSel({ station: s }) : onClose()), cur = sel?.person && (people.find((p) => p.id === sel.person.id) || sel.person), n = agency?.[s?.id]?.n;
+  return (
+    <AnimatePresence>
+      {sel && (
+        <motion.aside key="panel" className="panel" aria-label="تفاصيل" initial={{ x: -480 }} animate={{ x: 0 }} exit={{ x: -480 }} transition={{ type: 'spring', stiffness: 320, damping: 36 }}>
+          {cur ? <Chat p={cur} onBack={back} /> : sel.agency ? <Agency a={sel.agency} stage={sel.stage || s?.id} onBack={back} /> : (
+            <div className="slist">
+              <div className="chead"><span className="dot" style={{ background: s.c }} /><div><h2>{s.name}</h2><p>{n ? plural(n, CLIENTS) + ' تحت الوكالة' : plural(list.length, CLIENTS)}</p></div><IconButton variant="soft" size="3" onClick={onClose} aria-label="اقفل"><X size={18} /></IconButton></div>
+              {list.map((p) => <Row key={p.id} p={p} onClick={() => setSel({ station: s, person: p })} />)}
+              {ag.slice(0, more).map((a) => <button key={a.uid} className="row" onClick={() => setSel({ station: s, agency: a })}><span className="av sm">{country(a.country).slice(0, 2)}</span><span className="rt"><b dir="ltr">{a.acc || 'من غير حساب'}</b><span>{a.last ? 'آخر تداول ' + day(a.last) : 'سجل ' + day(a.reg)}</span></span><span className="w" dir="ltr">${num(Math.round(a.usd))}</span></button>)}
+              {ag.length > more && <button className="row mid" onClick={() => setMore(more + 60)}>اعرض كمان</button>}
+              {!list.length && !ag.length && <p className="empty">المحطة فاضية دلوقتي.</p>}
+            </div>
+          )}
+        </motion.aside>
+      )}
+    </AnimatePresence>
+  );
+}
+export const Row = ({ p, onClick }) => <button className="row" onClick={onClick}><span className={'av' + (has(p, 'reply') ? ' hot' : '')}>{String(p.name).trim()[0]}</span><span className="rt"><b><bdi>{p.name}</bdi></b><span className="cut" dir="auto">{p.why}</span></span><span className={'w' + (has(p, 'reply') ? ' hot' : '')}>{p.in ? ago(has(p, 'reply') ? p.in : p.out || p.in) : ''}</span></button>;
