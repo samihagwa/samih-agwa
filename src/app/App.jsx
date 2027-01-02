@@ -1,13 +1,14 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button, IconButton, TextField } from '@radix-ui/themes';
 import { AnimatePresence, motion } from 'motion/react';
-import { MagnifyingGlass, SignOut, WifiSlash } from '@phosphor-icons/react';
+import { MagnifyingGlass, SignOut, Warning, WifiSlash } from '@phosphor-icons/react';
 import { call, setToken, signedIn } from './api.js';
 import { Ctx, useApp } from './ctx.js';
 import { CLIENTS, FILTERS, STAGE, country, explain, first, has, heat, num, plural, since } from './util.js';
 import Metro, { LINES, STATIONS } from './Metro.jsx';
 import Panel from './Panel.jsx';
 import { Clients, Day, Deck, Group, Links, Replies, Score } from './pages.jsx';
+import Users from './users.jsx';
 
 /* ---------- الدخول: خط من محطتين ---------- */
 function Login({ onIn }) {
@@ -38,17 +39,17 @@ function MapView({ data, width, sel, setSel, go }) {
   const people = useMemo(() => all.filter((p) => p.stage !== 'lost' && (!filter || has(p, filter)) && (!hot || heat(p.heat)[1] === hot)), [all, filter, hot]);
   const counts = useMemo(() => (data.agency && !filter && !hot ? Object.fromEntries(Object.entries(data.agency).map(([k, v]) => [k, v.n])) : {}), [data.agency, filter, hot]);
   const onOpen = useCallback((station) => setSel({ station }), []), onPerson = useCallback((person) => setSel({ station: STATIONS.find((x) => x.id === person.stage), person }), []);
-  const wait = all.filter((p) => has(p, 'reply')).sort((a, b) => Date.parse(a.in) - Date.parse(b.in)), near = [...all].filter((p) => !has(p, 'done') && p.stage !== 'lost').sort((a, b) => b.heat - a.heat)[0], dn = (data.decisions || []).length, hottest = [...wait].sort((a, b) => b.heat - a.heat)[0];
-  const head = !all.length ? 'الخريطة جاهزة، ومستنية أول محادثة.' : wait.length === 1 ? <><bdi>{first(hottest.name)}</bdi> بس اللي مستني رد.</> : wait.length ? <>{plural(wait.length, CLIENTS)} مستنيين رد، وأقربهم للتسجيل <bdi>{first(hottest.name)}</bdi>.</> : near ? <>كله اترد عليه. أقرب واحد للتسجيل <bdi>{first(near.name)}</bdi>.</> : 'كل العملاء اترد عليهم.';
+  const wait = all.filter((p) => has(p, 'reply')).sort((a, b) => Date.parse(a.in) - Date.parse(b.in)), near = [...all].filter((p) => !has(p, 'done') && p.stage !== 'lost').sort((a, b) => b.heat - a.heat)[0], dn = (data.decisions || []).length, hottest = [...wait].sort((a, b) => b.heat - a.heat)[0], steps = all.filter((p) => has(p, 'step')).length;
+  const head = !all.length ? 'الخريطة جاهزة، ومستنية أول محادثة.' : wait.length === 1 ? <><bdi>{first(hottest.name)}</bdi> بس اللي مستني رد.</> : wait.length ? <>{plural(wait.length, CLIENTS)} مستنيين رد{steps ? <>، و{plural(steps, CLIENTS)} ناقصهم خطوة واحدة</> : ''}.</> : near ? <>كله اترد عليه{steps ? <>، و{plural(steps, CLIENTS)} ناقصهم خطوة واحدة</> : ''}.</> : 'كل العملاء اترد عليهم.';
   return (
     <div className={'mapview' + (vertical ? ' vert' : '')}>
       <div className="filters" role="group" aria-label="فلاتر العملاء">
         {FILTERS.map((f) => <button key={f.id} className={'fil ' + f.id + (filter === f.id ? ' on' : '')} aria-pressed={filter === f.id} onClick={() => setFilter(filter === f.id ? null : f.id)}><b>{all.filter((p) => has(p, f.id)).length}</b><span>{f.label}</span></button>)}
         <div className="heats" role="group" aria-label="حرارة الشات">{[['h3', 'سخن'], ['h2', 'دافي'], ['h1', 'بارد']].map(([k, n]) => <button key={k} className={k + (hot && hot !== k ? ' dimh' : '')} aria-pressed={hot === k} onClick={() => setHot(hot === k ? null : k)}>{n}</button>)}</div>
       </div>
-      <div className="brief"><h1>{head}</h1><div className="acts">{(wait.length ? hottest : near) && <Button size="3" highContrast onClick={() => onPerson(wait.length ? hottest : near)}><span>افتح <bdi>{first((wait.length ? hottest : near).name)}</bdi></span></Button>}{dn > 0 && <Button size="3" variant="soft" onClick={() => go('deck')}>{plural(dn, ['قرار واحد', 'قرارين', 'قرارات', 'قرار'])} مستنيك</Button>}{sales && <Button size="3" variant="soft" onClick={() => go('day')}>ابدأ يومك</Button>}</div></div>
+      <div className="brief"><h1>{head}</h1><div className="acts">{(wait.length ? hottest : near) && <Button size="3" highContrast onClick={() => onPerson(wait.length ? hottest : near)}><span>افتح <bdi>{first((wait.length ? hottest : near).name)}</bdi></span></Button>}{dn > 0 && <Button size="3" variant="soft" onClick={() => go('deck')}>{plural(dn, ['قرار واحد', 'قرارين', 'قرارات', 'قرار'])} مستنيك</Button>}{sales && <Button size="3" variant="soft" onClick={() => go('day')}>ابدأ يومك</Button>}</div>{!data.state.meta && data.state.inbox && Date.now() - Date.parse(data.state.inbox) > 2 * 36e5 && <p className="old">الردود دي من آخر قراية للإنبوكس {since(data.state.inbox)}.</p>}</div>
       <div className="legend"><span><i style={{ background: LINES.start }} />لسه بيبدأ</span><span><i style={{ background: LINES.fresh }} />حساب جديد</span><span><i style={{ background: LINES.move }} />نقل حساب</span><span><i style={{ background: LINES.trunk }} />تحت الوكالة</span></div>
-      <div className="canvas" style={vertical ? { height: 1690 } : undefined}><Metro {...{ vertical, width: vertical ? width : 1300, filter: filter || hot, people, counts, sales, onOpen, onPerson }} /></div>
+      <div className="canvas" style={vertical ? { height: 1690 } : undefined}><Metro {...{ vertical, width: vertical ? width : 1300, filter: filter || hot, people, counts, sales, onOpen, onPerson, onEmpty: () => setSel(null) }} /></div>
       <Find data={data} setSel={setSel} onPerson={onPerson} name={name} />
     </div>
   );
@@ -73,19 +74,22 @@ function Find({ data, setSel, onPerson, name }) {
   );
 }
 
-const TABS = { owner: [['map', 'الخريطة'], ['deck', 'قراراتي'], ['clients', 'العملاء'], ['group', 'الجروب'], ['score', 'التقييم'], ['replies', 'الردود'], ['links', 'الربط']], lead: [['map', 'الخريطة'], ['clients', 'العملاء'], ['group', 'الجروب'], ['score', 'التقييم'], ['replies', 'الردود']], sales: [['day', 'يومي'], ['map', 'خريطتي'], ['clients', 'عملائي'], ['group', 'الجروب'], ['score', 'درجتي'], ['replies', 'الردود']] };
+const TABS = { owner: [['map', 'الخريطة'], ['deck', 'قراراتي'], ['clients', 'العملاء'], ['app', 'الأبلكيشن'], ['group', 'الجروب'], ['score', 'التقييم'], ['replies', 'الردود'], ['links', 'الربط']], lead: [['map', 'الخريطة'], ['clients', 'العملاء'], ['group', 'الجروب'], ['score', 'التقييم'], ['replies', 'الردود']], sales: [['day', 'يومي'], ['map', 'خريطتي'], ['clients', 'عملائي'], ['group', 'الجروب'], ['score', 'درجتي'], ['replies', 'الردود']] };
 const hash = () => location.hash.replace('#', '');
 
 export default function App() {
   const [inside, setIn] = useState(signedIn()), [data, setData] = useState(null), [err, setErr] = useState(''), [off, setOff] = useState(false), [tab, setTab] = useState(hash()), [sel, setSel] = useState(null), [msg, setMsg] = useState(null), [width, setW] = useState(document.documentElement.clientWidth), nav = useRef(null);
   useEffect(() => { const f = () => setW(document.documentElement.clientWidth), h = () => { setTab(hash()); setSel(null); }, o = () => { setIn(false); setData(null); setSel(null); }; window.addEventListener('resize', f); window.addEventListener('hashchange', h); window.addEventListener('mz-out', o); return () => { window.removeEventListener('resize', f); window.removeEventListener('hashchange', h); window.removeEventListener('mz-out', o); }; }, []);
-  const load = useCallback(() => call('/home').then((d) => { setData(d); setErr(''); setOff(false); return d; }).catch((e) => { if (e.message !== 'sign_in') { setErr(explain(e)); setOff(true); } }), []);
-  useEffect(() => { if (!inside) return; load(); const t = setInterval(() => document.visibilityState === 'visible' && load(), 45000), v = () => document.visibilityState === 'visible' && load(); document.addEventListener('visibilitychange', v); return () => { clearInterval(t); document.removeEventListener('visibilitychange', v); }; }, [inside, load]);
+  // بنسأل السيرفر بس على اللي اتغير: لو مفيش جديد بيرد بكلمة، وعملاء الوكالة بيتنقلوا مرة في الساعة
+  const live = useRef(null); live.current = data;
+  const load = useCallback((all) => { const o = all === true ? null : live.current; return call('/home' + (o ? '?v=' + encodeURIComponent(o.v || '') + (o.agency && o.state.exness ? '&ax=' + encodeURIComponent(o.state.exness) : '') : '')).then((d) => { setErr(''); setOff(false); if (d.same) { setData((x) => x && { ...x, state: { ...x.state, tick: d.tick } }); return o; } setData((x) => (d.agency_same && x ? { ...d, agency: x.agency } : d)); return d; }).catch((e) => { if (e.message !== 'sign_in') { setErr(explain(e)); setOff(true); } }); }, []);
+  useEffect(() => { if (!inside) return; load(true); const t = setInterval(() => document.visibilityState === 'visible' && load(), 45000), v = () => document.visibilityState === 'visible' && load(); document.addEventListener('visibilitychange', v); return () => { clearInterval(t); document.removeEventListener('visibilitychange', v); }; }, [inside, load]);
   const toast = useCallback((t, bad) => { setMsg({ t, bad }); clearTimeout(window.__t); window.__t = setTimeout(() => setMsg(null), bad ? 5200 : 2800); }, []);
-  const act = useCallback(async (path, body, ok) => { try { const r = await call(path, body); if (ok) toast(ok); await load(); return r || true; } catch (e) { toast(explain(e), 1); return null; } }, [load, toast]);
+  // الشاشة بتتحرك مع الضغطة على طول، ولو السيرفر رفض بترجع زي ما كانت
+  const act = useCallback(async (path, body, ok, now) => { if (now) setData((x) => x && now(x)); try { const r = await call(path, body); if (ok) toast(ok); load(); return r || true; } catch (e) { toast(explain(e), 1); if (now) load(true); return null; } }, [load, toast]);
   const go = (t) => { location.hash = t; }, role = data?.me?.role, tabs = TABS[role] || [], cur = tabs.some(([k]) => k === tab) ? tab : tabs[0]?.[0];
   useEffect(() => { nav.current?.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' }); window.scrollTo(0, 0); }, [cur]);
-  useEffect(() => { if (role === 'owner') window.marzouq = { home: () => call('/home'), chat: (id) => call('/chat?id=' + id), record: async (p) => { const r = await call('/record', p); load(); return r; } }; else delete window.marzouq; }, [role, load]); // مراجعة كل ساعة بتكتب من هنا
+  useEffect(() => { if (role === 'owner') window.marzouq = { home: () => call('/home'), chat: (id) => call('/chat?id=' + id), record: async (p) => { const r = await call('/record', p); load(); return r; }, list: async (rows) => { const r = await call('/list', { rows }); load(); return r; }, users: (users) => call('/users/add', { users }), outbox: () => call('/outbox'), sent: (ids) => call('/sent', { ids }) }; else delete window.marzouq; }, [role, load]); // مراجعة كل ساعة بتكتب من هنا
   const ctx = useMemo(() => data && { me: data.me, team: data.members || [], name: (id) => (data.members || []).find((m) => m.id === id)?.name || (id === 'marzouq' ? 'مرزوق' : ''), act, toast }, [data, act, toast]);
   const openPerson = (p) => setSel({ station: STATIONS.find((x) => x.id === p.stage) || STATIONS[0], person: p, direct: 1 });
   const openAgency = (a) => (a.cid ? openPerson(data.contacts.find((c) => c.id === a.cid)) : setSel({ agency: a, stage: a.stage, direct: 1 }));
@@ -100,10 +104,11 @@ export default function App() {
         <div className="who2"><span>{data.me.name}</span><IconButton variant="soft" size="3" aria-label="اخرج" onClick={async () => { await call('/logout', {}).catch(() => {}); setToken(''); setIn(false); setData(null); }}><SignOut size={18} /></IconButton></div>
       </div>
       {off && <div className="offl" role="status"><WifiSlash size={18} weight="bold" /> {err} الأرقام اللي قدامك من آخر تحديث.</div>}
+      {role === 'owner' && !data.state.paused && (data.state.health?.error || (data.state.tick && Date.now() - Date.parse(data.state.tick) > 20 * 6e4)) && <div className="offl" role="alert"><Warning size={18} weight="bold" /> مرزوق واقف عن المتابعة {since(data.state.health?.since || data.state.tick)}. المحادثات محفوظة، والتنبيهات هترجع أول ما العطل يتصلح.</div>}
       {cur === 'map' && <MapView {...{ data, width, sel, setSel, go }} />}
       {cur === 'deck' && <Deck data={data} openPerson={openPerson} openAgency={openAgency} />}
       {cur === 'clients' && <Clients data={data} openPerson={openPerson} openAgency={openAgency} />}
-      {cur === 'day' && <Day data={data} />}{cur === 'group' && <Group data={data} />}{cur === 'score' && <Score data={data} />}{cur === 'replies' && <Replies data={data} />}{cur === 'links' && <Links />}
+      {cur === 'day' && <Day data={data} />}{cur === 'group' && <Group data={data} />}{cur === 'score' && <Score data={data} />}{cur === 'replies' && <Replies data={data} />}{cur === 'links' && <Links />}{cur === 'app' && <Users openPerson={(id) => { const p = data.contacts.find((c) => c.id === id); if (p) openPerson(p); }} />}
       <Panel {...{ sel, setSel, people: data.contacts, agency: data.agency, onClose: () => setSel(null) }} />
       <AnimatePresence>{msg && <motion.div className={'toast' + (msg.bad ? ' bad' : '')} role={msg.bad ? 'alert' : 'status'} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }}>{msg.t}</motion.div>}</AnimatePresence>
     </div></Ctx.Provider>

@@ -1,7 +1,7 @@
 :root { --ink: #11141b; --y: #ffc400; --soft: #f1f2f5; --mut: #5d6473; color-scheme: light; }
 * { box-sizing: border-box; min-width: 0; }
 html, body { margin: 0; background: #fff; }
-.radix-themes { --default-font-family: 'Noto Kufi Arabic Variable', 'Segoe UI', Tahoma, sans-serif; --heading-font-family: var(--default-font-family); --letter-spacing-1: 0; --letter-spacing-2: 0; --letter-spacing-3: 0; --letter-spacing-4: 0; --letter-spacing-5: 0; background: #fff; }
+.radix-themes { --default-font-family: 'Noto Kufi Arabic Variable', 'Segoe UI', Tahoma, sans-serif; --heading-font-family: var(--default-font-family); --letter-spacing-1: 0; --letter-spacing-2: 0; --letter-spacing-3: 0; --letter-spacing-4: 0; --letter-spacing-5: 0; }
 .app { color: var(--ink); font-size: 16px; line-height: 1.7; min-height: 100vh; }
 .app h1, .app h2, .app p { margin: 0; }
 :where(.app) button { font-family: inherit; color: inherit; }

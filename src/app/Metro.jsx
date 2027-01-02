@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo } from 'react';
 import { ReactFlow, ReactFlowProvider, Controls, useReactFlow } from '@xyflow/react';
 import { Tooltip } from '@radix-ui/themes';
-import { first, has, num, since } from './util.js';
+import { first, has, needs, num, since } from './util.js';
+import { warm } from './api.js';
 
 export const LINES = { start: '#8b3dff', fresh: '#ff6a2b', move: '#0092cf', trunk: '#00418b' };
 export const STATIONS = [
@@ -47,6 +48,8 @@ function Rails({ data }) {
   );
 }
 
+// كارت صغير لما الماوس يقف على اسم: مين، وناقصه إيه، وآخر كلام إمتى
+export const Tip = ({ p, children }) => <Tooltip delayDuration={120} side="top" className="tip" content={<><b><bdi>{p.name}</bdi></b><span>{has(p, 'reply') ? 'مستني رد ' + since(p.in) : has(p, 'done') ? 'تحت الوكالة' : 'ناقصه: ' + needs(p)}</span>{p.at && !has(p, 'reply') && <em>آخر كلام {since(p.at)}</em>}</>}>{children}</Tooltip>;
 function Station({ data }) {
   const { s, people, count, filter, onOpen, onPerson, vertical, say } = data;
   const shown = people.slice(0, vertical ? 2 : s.l === 0 ? 3 : 4), side = vertical ? 'v' : s.l < 0 ? 'up' : s.l > 0 ? 'down' : 'mid';
@@ -56,7 +59,7 @@ function Station({ data }) {
       <div className="plate"><button className="sname" onClick={() => onOpen(s)}>{s.name}</button></div>
       <div className="below">
         {!!people.length && <span className="crowd">
-          {shown.map((p) => <Tooltip key={p.id} content={p.name + (p.why ? '، ' + p.why : '')}><button className={'pax' + (has(p, 'reply') ? ' hot' : '')} onClick={(e) => { e.stopPropagation(); onPerson(p); }} aria-label={p.name}><bdi>{first(p.name)}</bdi></button></Tooltip>)}
+          {shown.map((p) => <Tip key={p.id} p={p}><button className={'pax' + (has(p, 'reply') ? ' hot' : '')} onPointerEnter={() => warm(p.id)} onClick={(e) => { e.stopPropagation(); onPerson(p); }} aria-label={p.name}><bdi>{first(p.name)}</bdi></button></Tip>)}
           {people.length > shown.length && <button className="pax more" onClick={() => onOpen(s)}>+{people.length - shown.length}</button>}
         </span>}
         {say && <button className="say" onClick={() => onPerson(say)}><bdi>{first(say.name)}</bdi> مستني {since(say.in)}</button>}
@@ -66,7 +69,7 @@ function Station({ data }) {
 }
 const nodeTypes = { rails: Rails, station: Station };
 
-function Inner({ vertical, width, filter, people, counts, sales, onOpen, onPerson }) {
+function Inner({ vertical, width, filter, people, counts, sales, onOpen, onPerson, onEmpty }) {
   const rf = useReactFlow();
   const at = useMemo(() => vertical ? (p, l) => [width / 2 + l * Math.min(1.25, (width - 130) / 360), 60 + p * 1.2] : (p, l) => [1300 - p, 300 + l], [vertical, width]);
   const nodes = useMemo(() => {
@@ -84,7 +87,7 @@ function Inner({ vertical, width, filter, people, counts, sales, onOpen, onPerso
     fit(); const t = setTimeout(fit, 120); window.addEventListener('resize', fit); return () => { clearTimeout(t); window.removeEventListener('resize', fit); };
   }, [vertical, width, rf]);
   return (
-    <ReactFlow nodes={nodes} edges={[]} nodeTypes={nodeTypes} minZoom={0.4} maxZoom={1.8} panOnDrag={!vertical} zoomOnScroll={!vertical} zoomOnPinch={!vertical} zoomOnDoubleClick={false} preventScrolling={!vertical} nodesDraggable={false} nodesFocusable={false} proOptions={{ hideAttribution: false }}>
+    <ReactFlow nodes={nodes} edges={[]} nodeTypes={nodeTypes} minZoom={0.4} maxZoom={1.8} panOnDrag={!vertical} zoomOnScroll={!vertical} zoomOnPinch={!vertical} zoomOnDoubleClick={false} preventScrolling={!vertical} nodesDraggable={false} nodesFocusable={false} onPaneClick={onEmpty} proOptions={{ hideAttribution: false }}>
       {!vertical && <Controls showInteractive={false} position="bottom-left" />}
     </ReactFlow>
   );
